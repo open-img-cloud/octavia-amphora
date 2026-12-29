@@ -40,9 +40,8 @@ echo "[dib-build] base_os=$AMP_BASE_OS release=$AMP_RELEASE arch=$AMP_ARCH"
 # matching stable/X.Y branch on opendev.org/openstack/octavia, and to
 # the same-named branch on opendev.org/openstack/requirements (which
 # carries the dependency upper-constraints.txt for that release).
-VMAJ="$(printf '%s' "$VERSION" | cut -d. -f1)"
-VMIN="$(printf '%s' "$VERSION" | cut -d. -f2)"
-SERIES="${VMAJ}.${VMIN}"
+# A -rN suffix is a rebuild of the same series ("2026.2-r1").
+SERIES="${VERSION%-r*}"
 
 REF="$OCTAVIA_REF"
 USE_DASH_G="0"

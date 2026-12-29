@@ -34,7 +34,7 @@ It is an **OpenStack control plane component**: Octavia boots it, tenants never 
 | **Base** | Ubuntu minimal 24.04 (noble), built with [diskimage-builder](https://docs.openstack.org/diskimage-builder/) |
 | **Consumer** | The Octavia service, through a Glance image tag (`amphora`) |
 | **Format** | qcow2, x86_64, `amphora-<series>-amd64-haproxy.qcow2` |
-| **Version** | OpenStack series, e.g. `2026.2`; one image per series, older series stay published |
+| **Version** | OpenStack series, e.g. `2026.2`, with `-rN` for a rebuild with fresh packages (`2026.2-r1`); one image per series, older series stay published |
 
 | OpenStack series | Codename | Octavia branch | Published |
 |---|---|---|---|
@@ -123,10 +123,10 @@ The functional check is Octavia's own amphora health monitoring once the image i
 
 ## How releases happen
 
-There is no upstream watcher here: OpenStack ships a series every six months on a known
-schedule.
-
-1. A pull request bumps [`VERSION`](VERSION) to the new OpenStack series.
+1. Every day at 07:50 UTC a watcher looks for a new Octavia `stable/YYYY.N` branch and opens a
+   pull request that bumps [`VERSION`](VERSION). Once the published build is
+   over 30 days old, it proposes a rebuild of the same version with fresh packages, named `-rN`
+   (`2026.2-r1`).
 2. Merging it is all it takes: `auto-release.yml` tags `v<VERSION>` and starts `release.yml`,
    which builds, signs and publishes the image, then moves `latest/` to it.
 3. An older series can be rebuilt with `release.yml` (`workflow_dispatch`, `version` input):
@@ -138,7 +138,8 @@ GitHub-hosted runner (debootstrap needs full root capabilities). That container 
 signed by this project, so the builder signature check of the other images is off here.
 
 This repository only holds what is specific to the amphora: [`VERSION`](VERSION),
-[`build/dib-build.sh`](build/dib-build.sh) and thin workflows calling the shared pipeline in
+[`build/dib-build.sh`](build/dib-build.sh),
+[`build/detect-upstream.sh`](build/detect-upstream.sh) and thin workflows calling the shared pipeline in
 [`open-img-cloud/.github`](https://github.com/open-img-cloud/.github).
 
 ## License
