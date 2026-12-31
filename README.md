@@ -119,13 +119,17 @@ runtime contract does not apply. Each release is:
   files, cache headers, size limit, and `cosign verify-blob` on the downloaded file;
 - booted in QEMU/KVM as Octavia boots it ([`test/`](test)): agent configuration, server
   certificate and client CA injected through a config drive. The amphora agent must answer over
-  TLS on port 9443, refuse a client without certificate, and report its HAProxy version.
+  TLS on port 9443, refuse a client without certificate, and report its HAProxy version;
+- used as a load balancer by a stand-in for the Octavia controller ([`test/controller.py`](test/controller.py)),
+  which starts and ends with the test. It plugs a VIP in the running amphora, sends an HTTP and a
+  TLS-terminated listener in a configuration rendered by Octavia's own templates, sends requests
+  through the VIP to two members, stops one, and follows the signed heartbeats.
 
 If the boot test fails, the version stays published under its own number but `latest/` does not
 move. The same test runs on dry runs (`release.yml` with `publish: false`).
 
-Not covered: the network namespace and the load balancers themselves, which need an Octavia
-control plane. Octavia's own health monitoring takes over once the image is deployed.
+Not covered: a complete Octavia control plane, active-standby pairs (VRRP), UDP and SCTP
+listeners, and IPv6.
 
 ## How releases happen
 

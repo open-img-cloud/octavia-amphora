@@ -5,6 +5,7 @@ set -euo pipefail
 
 cd "$WORK_DIR"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=oic-test-ca \
+  -addext keyUsage=critical,keyCertSign,cRLSign \
   -keyout ca.key -out ca.pem 2>/dev/null
 issue() {  # issue <name>
   openssl req -newkey rsa:2048 -nodes -subj "/CN=$1" -keyout "$1.key" -out "$1.csr" 2>/dev/null
@@ -37,7 +38,7 @@ administrative_log_facility = 1
 
 [health_manager]
 controller_ip_port_list = 169.254.169.1:5555
-heartbeat_interval = 10
+heartbeat_interval = 3
 heartbeat_key = oic-boot-test
 
 [amphora_agent]
