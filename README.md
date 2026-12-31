@@ -110,16 +110,22 @@ amphora agent consumes the configuration Octavia injects.
 
 ## How it is validated
 
-This image is **not boot-tested** by openimages.cloud: an amphora only works inside an Octavia
-deployment (its own network namespace, configuration and certificates pushed by the
-controller), so the shared OpenStack runtime contract does not apply. Each release is:
+Octavia needs its own configuration and certificates in the image, so the shared OpenStack
+runtime contract does not apply. Each release is:
 
 - built from the pinned Octavia branch and upper-constraints, then checked to exist;
 - checksummed and signed with Sigstore cosign (keyless);
 - validated after publication from the CDN: `MANIFEST.json` and its required keys, sidecar
-  files, cache headers, size limit, and `cosign verify-blob` on the downloaded file.
+  files, cache headers, size limit, and `cosign verify-blob` on the downloaded file;
+- booted in QEMU/KVM as Octavia boots it ([`test/`](test)): agent configuration, server
+  certificate and client CA injected through a config drive. The amphora agent must answer over
+  TLS on port 9443, refuse a client without certificate, and report its HAProxy version.
 
-The functional check is Octavia's own amphora health monitoring once the image is deployed.
+If the boot test fails, the version stays published under its own number but `latest/` does not
+move. The same test runs on dry runs (`release.yml` with `publish: false`).
+
+Not covered: the network namespace and the load balancers themselves, which need an Octavia
+control plane. Octavia's own health monitoring takes over once the image is deployed.
 
 ## How releases happen
 
@@ -128,7 +134,7 @@ The functional check is Octavia's own amphora health monitoring once the image i
    over 30 days old, it proposes a rebuild of the same version with fresh packages, named `-rN`
    (`2026.2-r1`).
 2. Merging it is all it takes: `auto-release.yml` tags `v<VERSION>` and starts `release.yml`,
-   which builds, signs and publishes the image, then moves `latest/` to it.
+   which builds, signs, publishes and boots the image, then moves `latest/` to it.
 3. An older series can be rebuilt with `release.yml` (`workflow_dispatch`, `version` input):
    `latest/` only follows the newest series. `sync-latest.yml` points `latest/` to an already
    published series without rebuilding.
