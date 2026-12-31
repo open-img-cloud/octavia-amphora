@@ -31,5 +31,7 @@ if api / >/dev/null 2>&1; then
 fi
 echo "client certificate required"
 
+python3 "$(dirname "$0")/controller.py" || fail "the load balancer test failed"
+
 guest 'mountpoint -q /var/lib/octavia/certs' || fail "no encrypted ramfs for the certificates"
 guest 'haproxy -v | head -n 1' || fail "haproxy does not run"
